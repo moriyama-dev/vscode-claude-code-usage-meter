@@ -1,0 +1,7 @@
+{
+  "description": "Claude Code のプランの利用枠が、今のペースでリセットまでもつかをステータスバーに表示します。",
+  "command.refresh.title": "利用量を更新",
+  "config.title": "Usage Meter for Claude Code",
+  "config.refreshOnClickOnly": "ステータスバーのメーターをクリックしたときだけ更新します。オフのときは、下の間隔で自動的に更新します。",
+  "config.refreshIntervalMinutes": "自動更新の間隔（分、3 以上）。**Refresh On Click Only** がオンのときは使われません。"
+}

@@ -1,0 +1,19 @@
+{
+  "Usage Meter for Claude Code": "Usage Meter for Claude Code",
+  "5h": "5h",
+  "Week": "Week",
+  "{0}% used": "{0}% used",
+  "resets {0}": "resets {0}",
+  "Too early in this window to project.": "Too early in this window to project.",
+  "This window has reset; waiting for new numbers.": "This window has reset; waiting for new numbers.",
+  "On track: about {0}% used when it resets.": "On track: about {0}% used when it resets.",
+  "Ahead of pace: runs out around {0}.": "Ahead of pace: runs out around {0}.",
+  "Updated {0}": "Updated {0}",
+  "just now": "just now",
+  "{0} min ago": "{0} min ago",
+  "{0} h ago": "{0} h ago",
+  "Refresh now": "Refresh now",
+  "The Claude Code extension is not installed.": "The Claude Code extension is not installed.",
+  "Claude Code could not report its usage. See the output channel for details.": "Claude Code could not report its usage. See the output channel for details.",
+  "No usage numbers yet. Usage limits are shown for Claude subscriptions only.": "No usage numbers yet. Usage limits are shown for Claude subscriptions only."
+}
