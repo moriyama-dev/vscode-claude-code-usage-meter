@@ -15,5 +15,12 @@
   "Refresh now": "Refresh now",
   "The Claude Code extension is not installed.": "The Claude Code extension is not installed.",
   "Claude Code could not report its usage. See the output channel for details.": "Claude Code could not report its usage. See the output channel for details.",
-  "No usage numbers yet. Usage limits are shown for Claude subscriptions only.": "No usage numbers yet. Usage limits are shown for Claude subscriptions only."
+  "No usage numbers yet. Usage limits are shown for Claude subscriptions only.": "No usage numbers yet. Usage limits are shown for Claude subscriptions only.",
+  "At an even pace: {0}% by now": "At an even pace: {0}% by now",
+  "Report an Issue": "Report an Issue",
+  "Request a Feature": "Request a Feature",
+  "What happened": "What happened",
+  "What I expected": "What I expected",
+  "What I would like": "What I would like",
+  "What it would make easier": "What it would make easier"
 }

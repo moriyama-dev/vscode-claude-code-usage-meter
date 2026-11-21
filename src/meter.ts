@@ -1,8 +1,8 @@
 import { unwatchFile, watchFile, type Stats } from 'node:fs';
 import * as vscode from 'vscode';
 import { claudeConfigPath, findClaudeBinary, readClaudeConfig, runUsageCommand } from './claude-cli';
-import { renderBar } from './core/bar';
 import { computePace, type Pace } from './core/pace';
+import { OPEN_REPOSITORY_COMMAND, REPORT_ISSUE_COMMAND, REQUEST_FEATURE_COMMAND } from './feedback';
 import { parseUsageCache, parseUsageText, type UsageSnapshot, type UsageWindow } from './core/usage-data';
 
 export const REFRESH_COMMAND = 'claudeCodeUsageMeter.refresh';
@@ -15,13 +15,9 @@ const WATCH_INTERVAL_MS = 5_000;
 const STALE_MS = 60 * 60 * 1000;
 const BASE_PRIORITY = 100;
 
-interface WindowItems {
-  label: vscode.StatusBarItem;
-  left: vscode.StatusBarItem;
-  right: vscode.StatusBarItem;
-}
-
 type Problem = 'noClaudeCode' | 'noData' | 'cliFailed';
+
+const TOOLTIP_COMMANDS = [REFRESH_COMMAND, REPORT_ISSUE_COMMAND, REQUEST_FEATURE_COMMAND, OPEN_REPOSITORY_COMMAND];
 
 export class UsageMeter implements vscode.Disposable {
   private snapshot: UsageSnapshot | undefined;
@@ -29,7 +25,7 @@ export class UsageMeter implements vscode.Disposable {
   private refreshing: Promise<void> | undefined;
   private refreshTimer: NodeJS.Timeout | undefined;
   private readonly repaintTimer: NodeJS.Timeout;
-  private readonly items = new Map<string, WindowItems>();
+  private readonly items = new Map<string, vscode.StatusBarItem>();
   private readonly placeholder: vscode.StatusBarItem;
   private readonly watchedPath = claudeConfigPath();
   private readonly onConfigFileChange = (current: Stats, previous: Stats) => {
@@ -132,11 +128,9 @@ export class UsageMeter implements vscode.Disposable {
     const now = Date.now();
     const windows = this.snapshot?.windows ?? [];
 
-    for (const [id, items] of this.items) {
+    for (const [id, item] of this.items) {
       if (!windows.some((w) => w.id === id)) {
-        items.label.dispose();
-        items.left.dispose();
-        items.right.dispose();
+        item.dispose();
         this.items.delete(id);
       }
     }
@@ -149,21 +143,14 @@ export class UsageMeter implements vscode.Disposable {
 
     const stale = now - this.snapshot.fetchedAt > STALE_MS;
     windows.forEach((window, index) => {
-      const items = this.itemsFor(window.id, index);
+      const item = this.itemFor(window.id, index);
       const pace = computePace(window, now);
-      const bar = renderBar(pace);
-      const tooltip = this.tooltip(window, pace, this.snapshot!.fetchedAt, now);
-      const showColors = pace.state === 'under' || pace.state === 'over';
-
-      items.label.text = `${index === 0 && stale ? '$(history) ' : ''}${windowName(window)} ${Math.round(window.percent)}%`;
-      items.left.text = bar.left;
-      items.right.text = bar.right;
-      items.left.color = showColors ? new vscode.ThemeColor('charts.green') : undefined;
-      items.right.color = showColors ? new vscode.ThemeColor('charts.red') : undefined;
-      for (const item of [items.label, items.left, items.right]) {
-        item.tooltip = tooltip;
-        item.show();
-      }
+      const prefix = index === 0 && stale ? '$(history) ' : '';
+      // The number in parentheses is where usage would be now at an even pace through the window.
+      const evenPace = pace.state === 'expired' ? '' : ` (${Math.round(pace.elapsed * 100)}%)`;
+      item.text = `${prefix}${windowName(window)} ${Math.round(window.percent)}%${evenPace}`;
+      item.tooltip = this.tooltip(window, pace, this.snapshot!.fetchedAt, now);
+      item.show();
     });
   }
 
@@ -176,10 +163,9 @@ export class UsageMeter implements vscode.Disposable {
           ? vscode.l10n.t('Claude Code could not report its usage. See the output channel for details.')
           : vscode.l10n.t('No usage numbers yet. Usage limits are shown for Claude subscriptions only.');
     const tooltip = new vscode.MarkdownString(
-      `**${vscode.l10n.t('Usage Meter for Claude Code')}**\n\n${message}\n\n` +
-        `[${vscode.l10n.t('Refresh now')}](command:${REFRESH_COMMAND})`,
+      `**${vscode.l10n.t('Usage Meter for Claude Code')}**\n\n${message}\n\n${tooltipLinks()}`,
     );
-    tooltip.isTrusted = { enabledCommands: [REFRESH_COMMAND] };
+    tooltip.isTrusted = { enabledCommands: TOOLTIP_COMMANDS };
     this.placeholder.tooltip = tooltip;
     this.placeholder.show();
   }
@@ -193,28 +179,27 @@ export class UsageMeter implements vscode.Disposable {
         `**${name}**: ${vscode.l10n.t('{0}% used', Math.round(other.percent))} · ` +
           vscode.l10n.t('resets {0}', formatTime(other.resetsAt)),
       );
+      if (otherPace.state !== 'expired') {
+        lines.push(`- ${vscode.l10n.t('At an even pace: {0}% by now', Math.round(otherPace.elapsed * 100))}`);
+      }
       lines.push(`- ${paceSummary(otherPace)}`, '');
     }
     lines.push(vscode.l10n.t('Updated {0}', formatAge(now - fetchedAt)));
-    lines.push('', `[${vscode.l10n.t('Refresh now')}](command:${REFRESH_COMMAND})`);
+    lines.push('', tooltipLinks());
     const markdown = new vscode.MarkdownString(lines.join('\n'));
-    markdown.isTrusted = { enabledCommands: [REFRESH_COMMAND] };
+    markdown.isTrusted = { enabledCommands: TOOLTIP_COMMANDS };
     return markdown;
   }
 
-  private itemsFor(id: string, index: number): WindowItems {
-    let items = this.items.get(id);
-    if (!items) {
-      // Right-aligned items with higher priority sit further left.
-      const priority = BASE_PRIORITY - index * 3;
-      items = {
-        label: this.createItem(`${id}.label`, priority),
-        left: this.createItem(`${id}.left`, priority - 1),
-        right: this.createItem(`${id}.right`, priority - 2),
-      };
-      this.items.set(id, items);
+  private itemFor(id: string, index: number): vscode.StatusBarItem {
+    let item = this.items.get(id);
+    if (!item) {
+      // Right-aligned items with higher priority sit further left; fractional
+      // steps keep the windows next to each other.
+      item = this.createItem(id, BASE_PRIORITY - index * 0.1);
+      this.items.set(id, item);
     }
-    return items;
+    return item;
   }
 
   private createItem(id: string, priority: number): vscode.StatusBarItem {
@@ -244,13 +229,21 @@ export class UsageMeter implements vscode.Disposable {
       clearInterval(this.refreshTimer);
     }
     this.placeholder.dispose();
-    for (const items of this.items.values()) {
-      items.label.dispose();
-      items.left.dispose();
-      items.right.dispose();
+    for (const item of this.items.values()) {
+      item.dispose();
     }
     this.items.clear();
   }
+}
+
+/** The links at the bottom of every tooltip: refresh first, then the ways to send feedback. */
+function tooltipLinks(): string {
+  const feedback = [
+    `[${vscode.l10n.t('Report an Issue')}](command:${REPORT_ISSUE_COMMAND})`,
+    `[${vscode.l10n.t('Request a Feature')}](command:${REQUEST_FEATURE_COMMAND})`,
+    `[GitHub](command:${OPEN_REPOSITORY_COMMAND})`,
+  ].join(' · ');
+  return `[${vscode.l10n.t('Refresh now')}](command:${REFRESH_COMMAND})\n\n${feedback}`;
 }
 
 function windowName(window: UsageWindow): string {

@@ -1,6 +1,5 @@
 import * as assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { HALF_CELLS, markerCell, renderBar } from '../../src/core/bar';
 import { MIN_ELAPSED, computePace } from '../../src/core/pace';
 import { FIVE_HOURS_MS, WEEK_MS, type UsageWindow } from '../../src/core/usage-data';
 
@@ -62,42 +61,5 @@ describe('computePace', () => {
     const pace = computePace(session, resetsAt - 2.5 * 60 * 60 * 1000);
     assert.ok(Math.abs(pace.elapsed - 0.5) < 1e-9);
     assert.ok(Math.abs(pace.projected - 60) < 1e-9);
-  });
-});
-
-describe('markerCell', () => {
-  it('puts low projections on the far left and on-pace at the center', () => {
-    assert.equal(markerCell(0), 0);
-    assert.equal(markerCell(29), 1);
-    assert.equal(markerCell(99), HALF_CELLS - 1);
-    assert.equal(markerCell(100), HALF_CELLS - 1);
-    assert.equal(markerCell(101), HALF_CELLS);
-  });
-
-  it('pins very high projections to the far right', () => {
-    assert.equal(markerCell(199), HALF_CELLS * 2 - 1);
-    assert.equal(markerCell(500), HALF_CELLS * 2 - 1);
-    assert.equal(markerCell(-5), 0);
-  });
-});
-
-describe('renderBar', () => {
-  it('draws the marker in the left half when there is room to spare', () => {
-    const bar = renderBar({ state: 'under', elapsed: 0.7, projected: 29 });
-    assert.equal(bar.left, '━●━━━');
-    assert.equal(bar.right, '━━━━━');
-  });
-
-  it('draws the marker in the right half when the limit will run out', () => {
-    const bar = renderBar({ state: 'over', elapsed: 0.5, projected: 140 });
-    assert.equal(bar.left, '━━━━━');
-    assert.equal(bar.right, '━━●━━');
-  });
-
-  it('draws no marker when there is nothing to project', () => {
-    for (const state of ['early', 'expired'] as const) {
-      const bar = renderBar({ state, elapsed: 0, projected: 0 });
-      assert.ok(!bar.left.includes('●') && !bar.right.includes('●'));
-    }
   });
 });

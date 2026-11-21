@@ -15,5 +15,12 @@
   "Refresh now": "今すぐ更新",
   "The Claude Code extension is not installed.": "Claude Code 拡張機能がインストールされていません。",
   "Claude Code could not report its usage. See the output channel for details.": "Claude Code から利用量を取得できませんでした。詳しくは出力チャネルを確認してください。",
-  "No usage numbers yet. Usage limits are shown for Claude subscriptions only.": "利用量の値がまだありません。利用枠は Claude のサブスクリプションでのみ表示されます。"
+  "No usage numbers yet. Usage limits are shown for Claude subscriptions only.": "利用量の値がまだありません。利用枠は Claude のサブスクリプションでのみ表示されます。",
+  "At an even pace: {0}% by now": "均等なペースなら、今の時点で {0}%",
+  "Report an Issue": "問題を報告",
+  "Request a Feature": "要望を伝える",
+  "What happened": "起きたこと",
+  "What I expected": "期待していた動作",
+  "What I would like": "してほしいこと",
+  "What it would make easier": "それがあると何が楽になるか"
 }

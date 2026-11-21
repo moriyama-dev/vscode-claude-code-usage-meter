@@ -1,6 +1,9 @@
 {
   "description": "Shows in the status bar whether your Claude Code plan limits will last until they reset at your current pace.",
   "command.refresh.title": "Refresh Usage",
+  "command.reportIssue.title": "Report an Issue",
+  "command.requestFeature.title": "Request a Feature",
+  "command.openRepository.title": "Open on GitHub",
   "config.title": "Usage Meter for Claude Code",
   "config.refreshOnClickOnly": "Refresh only when you click the meter in the status bar. When off, it refreshes automatically at the interval below.",
   "config.refreshIntervalMinutes": "Minutes between automatic refreshes (3 or more). Ignored when **Refresh On Click Only** is on."

@@ -4,14 +4,16 @@ import * as vscode from 'vscode';
 const EXTENSION_ID = 'moriyama-dev.vscode-claude-code-usage-meter';
 
 describe('Usage Meter for Claude Code', () => {
-  it('activates and registers its command', async () => {
+  it('activates and registers its commands', async () => {
     const extension = vscode.extensions.getExtension(EXTENSION_ID);
     assert.ok(extension, 'extension is installed');
     await extension.activate();
     assert.equal(extension.isActive, true);
 
     const commands = await vscode.commands.getCommands(true);
-    assert.ok(commands.includes('claudeCodeUsageMeter.refresh'));
+    for (const command of ['refresh', 'reportIssue', 'requestFeature', 'openRepository']) {
+      assert.ok(commands.includes(`claudeCodeUsageMeter.${command}`), `${command} is registered`);
+    }
   });
 
   it('refreshes automatically every 5 minutes by default', () => {
