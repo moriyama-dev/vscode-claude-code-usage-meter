@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#1c2638"/>
+  <!-- gauge track -->
+  <path d="M52 164 A76 76 0 0 1 204 164" fill="none" stroke="#3d4f70" stroke-width="26" stroke-linecap="round"/>
+  <!-- used so far -->
+  <path d="M52 164 A76 76 0 0 1 101.6 92.7" fill="none" stroke="#e58a5c" stroke-width="26" stroke-linecap="round"/>
+  <!-- even-pace mark -->
+  <path d="M159 79 L170 54" fill="none" stroke="#f4f1ea" stroke-width="10" stroke-linecap="round"/>
+  <!-- needle -->
+  <path d="M128 164 L98 106" fill="none" stroke="#f4f1ea" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="128" cy="164" r="15" fill="#f4f1ea"/>
+  <!-- baseline -->
+  <path d="M70 204 H186" fill="none" stroke="#3d4f70" stroke-width="10" stroke-linecap="round"/>
+</svg>
