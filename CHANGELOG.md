@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 - Unreleased
+## 0.2.0 - 2026-12-30
 
 - The status bar draws each limit as a bar with a mark for an even pace, `Week ■■□□□□□│□□□ 23%`, so there are no longer two numbers to tell apart.
 - New setting `claudeCodeUsageMeter.displayFormat` to choose the form: `bar` (the default), `labels`, `verdict`, or `numbers` for the earlier `Week 23% (71%)`.
