@@ -2,7 +2,7 @@
   "name": "vscode-claude-code-usage-meter",
   "displayName": "Usage Meter for Claude Code",
   "description": "%description%",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "moriyama-dev",
   "license": "MIT",
   "icon": "images/icon.png",
@@ -72,10 +72,34 @@
     "configuration": {
       "title": "%config.title%",
       "properties": {
+        "claudeCodeUsageMeter.displayFormat": {
+          "type": "string",
+          "enum": [
+            "bar",
+            "labels",
+            "verdict",
+            "numbers"
+          ],
+          "enumItemLabels": [
+            "%config.displayFormat.bar.label%",
+            "%config.displayFormat.labels.label%",
+            "%config.displayFormat.verdict.label%",
+            "%config.displayFormat.numbers.label%"
+          ],
+          "markdownEnumDescriptions": [
+            "%config.displayFormat.bar%",
+            "%config.displayFormat.labels%",
+            "%config.displayFormat.verdict%",
+            "%config.displayFormat.numbers%"
+          ],
+          "default": "bar",
+          "order": 0,
+          "markdownDescription": "%config.displayFormat%"
+        },
         "claudeCodeUsageMeter.refreshOnClickOnly": {
           "type": "boolean",
           "default": false,
-          "order": 0,
+          "order": 1,
           "markdownDescription": "%config.refreshOnClickOnly%"
         },
         "claudeCodeUsageMeter.refreshIntervalMinutes": {
@@ -83,7 +107,7 @@
           "default": 5,
           "minimum": 3,
           "maximum": 1440,
-          "order": 1,
+          "order": 2,
           "markdownDescription": "%config.refreshIntervalMinutes%"
         }
       }

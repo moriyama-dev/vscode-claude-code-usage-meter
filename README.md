@@ -2,13 +2,15 @@
 
 English | [日本語](README.ja.md)
 
-Shows in the VS Code status bar how much of your Claude Code plan limits you have used, next to how much you would have used by now at an even pace. One glance tells you whether the limit will last until it resets.
+Shows in the VS Code status bar how much of your Claude Code plan limits you have used, with a mark where an even pace would be by now. One glance tells you whether the limit will last until it resets.
 
 ```
-Week 23% (71%)   Fable 11% (71%)
+Week ■■□□□□□│□□□ 23%   Fable ■□□□□□□│□□□ 11%
 ```
 
-The first number is what you have used. The number in parentheses is how far through the period you are. Here 71% of the week has passed and 23% of the weekly limit is used, so there is room to spare. If the first number is the larger one, you are on course to run out before the reset.
+The filled squares are what you have used. The line marks how far through the period you are. Here 71% of the week has passed and 23% of the weekly limit is used, so there is room to spare. Squares filled past the line mean you are on course to run out before the reset, and the item takes the status bar's warning color.
+
+If you would rather read numbers, the [`displayFormat` setting](#settings) has three other forms.
 
 This extension is not made by or affiliated with Anthropic.
 
@@ -62,19 +64,33 @@ One status bar item for each limit your plan has:
 
 Hover over an item to see, for every limit:
 
-- the share used and when it resets
-- the share you would have used by now at an even pace
+- a bar for the share used, above a bar for the share you would have used by now at an even pace
+- when it resets
 - a projection: about how much will be used when it resets, or around when it runs out at the current pace
 - how old the numbers are
 
-Click an item, or **Refresh now** in the tooltip, to refresh at once. A clock icon in front of the first item means the numbers are more than an hour old.
+Click an item to refresh at once; the tooltip opens again with the new numbers. **Refresh now** in the tooltip refreshes too. A clock icon in front of the first item means the numbers are more than an hour old.
+
+An item takes the status bar's warning color while that limit is on course to run out before it resets, and the error color once it is used up.
 
 ## Settings
 
 | Setting                                       | Default |                                                                                       |
 | --------------------------------------------- | ------- | ------------------------------------------------------------------------------------- |
+| `claudeCodeUsageMeter.displayFormat`          | `bar`   | How each limit is written in the status bar. See the table below.                     |
 | `claudeCodeUsageMeter.refreshOnClickOnly`     | `false` | Refresh only when you click the meter. When off, it refreshes at the interval below.  |
 | `claudeCodeUsageMeter.refreshIntervalMinutes` | `5`     | Minutes between automatic refreshes, 3 or more. Ignored when the setting above is on. |
+
+The values of `displayFormat`:
+
+| Value     | Looks like                 |                                                                                          |
+| --------- | -------------------------- | ---------------------------------------------------------------------------------------- |
+| `bar`     | `Week ■■□□□□□│□□□ 23%`     | Filled squares are the share used; the line is where an even pace would be by now.       |
+| `labels`  | `Week 23% used · pace 71%` | The same two numbers, each with a label.                                                 |
+| `verdict` | `✓ Week 23%`               | A check mark while the limit will last until it resets, a warning sign when it will not. |
+| `numbers` | `Week 23% (71%)`           | The share used, then the even pace in parentheses. This was the only form before 0.2.0.  |
+
+The tooltip is the same in every form.
 
 ## Commands
 

@@ -22,6 +22,21 @@ describe('Usage Meter for Claude Code', () => {
     assert.equal(config.get('refreshIntervalMinutes'), 5);
   });
 
+  it('draws a bar with a pace mark by default and offers the other formats', () => {
+    const config = vscode.workspace.getConfiguration('claudeCodeUsageMeter');
+    assert.equal(config.get('displayFormat'), 'bar');
+
+    const packageJson = vscode.extensions.getExtension(EXTENSION_ID)?.packageJSON as {
+      contributes: { configuration: { properties: Record<string, { enum?: string[] }> } };
+    };
+    assert.deepEqual(packageJson.contributes.configuration.properties['claudeCodeUsageMeter.displayFormat'].enum, [
+      'bar',
+      'labels',
+      'verdict',
+      'numbers',
+    ]);
+  });
+
   it('does not allow an interval shorter than 3 minutes', () => {
     const packageJson = vscode.extensions.getExtension(EXTENSION_ID)?.packageJSON as {
       contributes: { configuration: { properties: Record<string, { minimum?: number }> } };
@@ -35,5 +50,9 @@ describe('Usage Meter for Claude Code', () => {
   it('runs the refresh command without Claude Code installed', async () => {
     // The test instance runs with other extensions disabled, so this covers the "not installed" path.
     await vscode.commands.executeCommand('claudeCodeUsageMeter.refresh');
+  });
+
+  it('runs the refresh the way a click on the meter does', async () => {
+    await vscode.commands.executeCommand('claudeCodeUsageMeter.refresh', 'statusBar');
   });
 });

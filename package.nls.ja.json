@@ -5,6 +5,15 @@
   "command.requestFeature.title": "要望を伝える",
   "command.openRepository.title": "GitHub で開く",
   "config.title": "Usage Meter for Claude Code",
+  "config.displayFormat": "ステータスバーでの各枠の書き方。どれを選んでも、メーターにマウスを乗せると、使った量と均等なペースを棒で比べられます。",
+  "config.displayFormat.bar.label": "棒と目安の印",
+  "config.displayFormat.bar": "`週間 ■■□□□□□│□□□ 23%` 塗った四角が使った量です。縦線は「均等なペースなら今ここ」という目安で、四角が縦線を越えていたら使いすぎのペースです。",
+  "config.displayFormat.labels.label": "ラベルつきの数字",
+  "config.displayFormat.labels": "`週間 使用 23% · 目安 71%` 使った割合と、均等なペースなら今の時点で何%かを、ラベルつきで並べます。",
+  "config.displayFormat.verdict.label": "判定のアイコン",
+  "config.displayFormat.verdict": "`✓ 週間 23%` リセットまで足りるペースならチェック、足りないペースなら警告のアイコンと、使った割合を出します。",
+  "config.displayFormat.numbers.label": "数字だけ",
+  "config.displayFormat.numbers": "`週間 23% (71%)` 使った割合と、括弧の中に、均等なペースなら今の時点で何%かを出します。",
   "config.refreshOnClickOnly": "ステータスバーのメーターをクリックしたときだけ更新します。オフのときは、下の間隔で自動的に更新します。",
   "config.refreshIntervalMinutes": "自動更新の間隔（分、3 以上）。**Refresh On Click Only** がオンのときは使われません。"
 }

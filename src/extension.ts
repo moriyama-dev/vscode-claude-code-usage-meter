@@ -6,7 +6,7 @@ import {
   openIssue,
   openRepository,
 } from './feedback';
-import { REFRESH_COMMAND, UsageMeter } from './meter';
+import { REFRESH_COMMAND, REFRESH_FROM_STATUS_BAR, UsageMeter } from './meter';
 
 export function activate(context: vscode.ExtensionContext): void {
   const log = vscode.window.createOutputChannel(vscode.l10n.t('Usage Meter for Claude Code'), { log: true });
@@ -16,7 +16,9 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     log,
     meter,
-    vscode.commands.registerCommand(REFRESH_COMMAND, () => meter.refresh()),
+    vscode.commands.registerCommand(REFRESH_COMMAND, (source?: unknown) =>
+      source === REFRESH_FROM_STATUS_BAR ? meter.refreshFromClick() : meter.refresh(),
+    ),
     vscode.commands.registerCommand(REPORT_ISSUE_COMMAND, () => openIssue('issue', version)),
     vscode.commands.registerCommand(REQUEST_FEATURE_COMMAND, () => openIssue('feature', version)),
     vscode.commands.registerCommand(OPEN_REPOSITORY_COMMAND, () => openRepository()),

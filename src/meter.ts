@@ -1,11 +1,14 @@
 import { unwatchFile, watchFile, type Stats } from 'node:fs';
 import * as vscode from 'vscode';
 import { claudeConfigPath, findClaudeBinary, readClaudeConfig, runUsageCommand } from './claude-cli';
+import { paceBar, splitCells } from './core/bars';
 import { computePace, type Pace } from './core/pace';
 import { OPEN_REPOSITORY_COMMAND, REPORT_ISSUE_COMMAND, REQUEST_FEATURE_COMMAND } from './feedback';
 import { parseUsageCache, parseUsageText, type UsageSnapshot, type UsageWindow } from './core/usage-data';
 
 export const REFRESH_COMMAND = 'claudeCodeUsageMeter.refresh';
+/** Argument the status bar items pass to the refresh command, to tell a click from the other ways to run it. */
+export const REFRESH_FROM_STATUS_BAR = 'statusBar';
 const CONFIG_SECTION = 'claudeCodeUsageMeter';
 
 const MIN_INTERVAL_MINUTES = 3;
@@ -14,6 +17,18 @@ const WATCH_INTERVAL_MS = 5_000;
 /** Numbers older than this get a marker in the status bar. */
 const STALE_MS = 60 * 60 * 1000;
 const BASE_PRIORITY = 100;
+const TOOLTIP_BAR_CELLS = 20;
+
+/** How a limit is written in the status bar; the `displayFormat` setting. */
+type DisplayFormat = 'bar' | 'labels' | 'verdict' | 'numbers';
+const DISPLAY_FORMATS: readonly DisplayFormat[] = ['bar', 'labels', 'verdict', 'numbers'];
+
+// Tooltip colors. Theme variables keep them readable in light and dark themes.
+const COLOR_UNDER = 'var(--vscode-charts-green)';
+const COLOR_OVER = 'var(--vscode-charts-yellow)';
+const COLOR_USED_UP = 'var(--vscode-charts-red)';
+const COLOR_PACE = '#888888';
+const COLOR_TRACK = '#88888844';
 
 type Problem = 'noClaudeCode' | 'noData' | 'cliFailed';
 
@@ -70,6 +85,21 @@ export class UsageMeter implements vscode.Disposable {
       this.refreshing = undefined;
     });
     return this.refreshing;
+  }
+
+  /**
+   * Refreshes after a click on the meter and opens the tooltip again with the
+   * new numbers. A click closes the tooltip, and VS Code keeps it closed for
+   * as long as the pointer stays on that item; a new item under the pointer
+   * counts as newly hovered, so the items are created afresh.
+   */
+  async refreshFromClick(): Promise<void> {
+    await this.refresh();
+    for (const item of this.items.values()) {
+      item.dispose();
+    }
+    this.items.clear();
+    this.render();
   }
 
   private async doRefresh(): Promise<void> {
@@ -142,14 +172,16 @@ export class UsageMeter implements vscode.Disposable {
     this.placeholder.hide();
 
     const stale = now - this.snapshot.fetchedAt > STALE_MS;
+    const format = this.displayFormat();
+    const tooltip = this.tooltip(windows, this.snapshot.fetchedAt, now);
     windows.forEach((window, index) => {
       const item = this.itemFor(window.id, index);
       const pace = computePace(window, now);
       const prefix = index === 0 && stale ? '$(history) ' : '';
-      // The number in parentheses is where usage would be now at an even pace through the window.
-      const evenPace = pace.state === 'expired' ? '' : ` (${Math.round(pace.elapsed * 100)}%)`;
-      item.text = `${prefix}${windowName(window)} ${Math.round(window.percent)}%${evenPace}`;
-      item.tooltip = this.tooltip(window, pace, this.snapshot!.fetchedAt, now);
+      item.text = prefix + statusText(format, window, pace);
+      item.backgroundColor = statusBackground(window, pace);
+      item.accessibilityInformation = { label: spokenLabel(window, pace) };
+      item.tooltip = tooltip;
       item.show();
     });
   }
@@ -170,23 +202,30 @@ export class UsageMeter implements vscode.Disposable {
     this.placeholder.show();
   }
 
-  private tooltip(window: UsageWindow, pace: Pace, fetchedAt: number, now: number): vscode.MarkdownString {
+  /** One tooltip for every item: each limit as a usage bar above an even-pace bar. */
+  private tooltip(windows: UsageWindow[], fetchedAt: number, now: number): vscode.MarkdownString {
     const lines = [`**${vscode.l10n.t('Usage Meter for Claude Code')}**`, ''];
-    for (const other of this.snapshot?.windows ?? [window]) {
-      const otherPace = other.id === window.id ? pace : computePace(other, now);
-      const name = windowName(other);
+    for (const window of windows) {
+      const pace = computePace(window, now);
+      const color = verdictColor(window, pace);
+      // Two trailing spaces keep the lines of one limit together as a single block.
       lines.push(
-        `**${name}**: ${vscode.l10n.t('{0}% used', Math.round(other.percent))} · ` +
-          vscode.l10n.t('resets {0}', formatTime(other.resetsAt)),
+        `**${escapeMarkdown(windowName(window))}** · ${vscode.l10n.t('resets {0}', formatTime(window.resetsAt))}  `,
+        `${tooltipBar(window.percent, color ?? COLOR_PACE)} ${vscode.l10n.t('{0}% used', Math.round(window.percent))}  `,
       );
-      if (otherPace.state !== 'expired') {
-        lines.push(`- ${vscode.l10n.t('At an even pace: {0}% by now', Math.round(otherPace.elapsed * 100))}`);
+      if (pace.state !== 'expired') {
+        lines.push(
+          `${tooltipBar(pace.elapsed * 100, COLOR_PACE)} ` +
+            `${vscode.l10n.t('{0}% at an even pace', Math.round(pace.elapsed * 100))}  `,
+        );
       }
-      lines.push(`- ${paceSummary(otherPace)}`, '');
+      const summary = `${verdictIcon(window, pace)} ${paceSummary(window, pace)}`.trim();
+      lines.push(color ? `<span style="color:${color};">${summary}</span>` : summary, '');
     }
     lines.push(vscode.l10n.t('Updated {0}', formatAge(now - fetchedAt)));
     lines.push('', tooltipLinks());
-    const markdown = new vscode.MarkdownString(lines.join('\n'));
+    const markdown = new vscode.MarkdownString(lines.join('\n'), true);
+    markdown.supportHtml = true;
     markdown.isTrusted = { enabledCommands: TOOLTIP_COMMANDS };
     return markdown;
   }
@@ -209,8 +248,13 @@ export class UsageMeter implements vscode.Disposable {
       priority,
     );
     item.name = vscode.l10n.t('Usage Meter for Claude Code');
-    item.command = REFRESH_COMMAND;
+    item.command = { command: REFRESH_COMMAND, title: item.name, arguments: [REFRESH_FROM_STATUS_BAR] };
     return item;
+  }
+
+  private displayFormat(): DisplayFormat {
+    const value = vscode.workspace.getConfiguration(CONFIG_SECTION).get<string>('displayFormat', 'bar');
+    return DISPLAY_FORMATS.find((format) => format === value) ?? 'bar';
   }
 
   private refreshOnClickOnly(): boolean {
@@ -257,7 +301,87 @@ function windowName(window: UsageWindow): string {
   }
 }
 
-function paceSummary(pace: Pace): string {
+/** The status bar text for one limit, without the stale marker. */
+function statusText(format: DisplayFormat, window: UsageWindow, pace: Pace): string {
+  const name = windowName(window);
+  const used = Math.round(window.percent);
+  // Where usage would be now at an even pace through the window; unknown once the window has reset.
+  const evenPace = pace.state === 'expired' ? undefined : Math.round(pace.elapsed * 100);
+  switch (format) {
+    case 'bar':
+      return `${name} ${paceBar(window.percent, evenPace)} ${used}%`;
+    case 'labels':
+      return evenPace === undefined
+        ? vscode.l10n.t('{0} {1}% used', name, used)
+        : vscode.l10n.t('{0} {1}% used · pace {2}%', name, used, evenPace);
+    case 'verdict':
+      return `${verdictIcon(window, pace)} ${name} ${used}%`.trim();
+    case 'numbers':
+      return evenPace === undefined ? `${name} ${used}%` : `${name} ${used}% (${evenPace}%)`;
+  }
+}
+
+/** Highlights a limit that is used up or on course to run out, in the theme's own warning colors. */
+function statusBackground(window: UsageWindow, pace: Pace): vscode.ThemeColor | undefined {
+  if (pace.state === 'expired') {
+    return undefined;
+  }
+  if (window.percent >= 100) {
+    return new vscode.ThemeColor('statusBarItem.errorBackground');
+  }
+  return pace.state === 'over' ? new vscode.ThemeColor('statusBarItem.warningBackground') : undefined;
+}
+
+/** What a screen reader says instead of the bar glyphs. */
+function spokenLabel(window: UsageWindow, pace: Pace): string {
+  const parts = [windowName(window), vscode.l10n.t('{0}% used', Math.round(window.percent))];
+  if (pace.state !== 'expired') {
+    parts.push(vscode.l10n.t('{0}% at an even pace', Math.round(pace.elapsed * 100)));
+  }
+  return parts.join(', ');
+}
+
+function verdictIcon(window: UsageWindow, pace: Pace): string {
+  switch (pace.state) {
+    case 'under':
+      return '$(check)';
+    case 'over':
+      return window.percent >= 100 ? '$(error)' : '$(warning)';
+    case 'early':
+    case 'expired':
+      return '';
+  }
+}
+
+function verdictColor(window: UsageWindow, pace: Pace): string | undefined {
+  switch (pace.state) {
+    case 'under':
+      return COLOR_UNDER;
+    case 'over':
+      return window.percent >= 100 ? COLOR_USED_UP : COLOR_OVER;
+    case 'early':
+    case 'expired':
+      return undefined;
+  }
+}
+
+/** A bar for the tooltip, drawn with colored block characters because tooltips cannot size an element. */
+function tooltipBar(percent: number, color: string): string {
+  const { filled, rest } = splitCells(percent, TOOLTIP_BAR_CELLS);
+  const part = (count: number, partColor: string) =>
+    count === 0 ? '' : `<span style="color:${partColor};">${'█'.repeat(count)}</span>`;
+  return part(filled, color) + part(rest, COLOR_TRACK);
+}
+
+/** Model names come from Claude Code's config file; keep them from being read as Markdown or HTML. */
+function escapeMarkdown(text: string): string {
+  return text.replace(/[\\`*_{}[\]()#+\-.!|<>&~$]/g, '\\$&');
+}
+
+function paceSummary(window: UsageWindow, pace: Pace): string {
+  if (pace.state === 'over' && window.percent >= 100) {
+    return vscode.l10n.t('Used up until it resets.');
+  }
   switch (pace.state) {
     case 'early':
       return vscode.l10n.t('Too early in this window to project.');
