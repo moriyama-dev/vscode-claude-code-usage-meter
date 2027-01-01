@@ -50,6 +50,21 @@ async function saveSetting(key: string, value: string | boolean): Promise<void> 
   }
 }
 
+/** Switches to `format`. Anything that is not one of the forms is ignored. */
+export async function setDisplayFormat(format: unknown): Promise<void> {
+  const known = DISPLAY_FORMATS.find((candidate) => candidate === format);
+  if (known) {
+    await saveSetting('displayFormat', known);
+  }
+}
+
+/** Turns the warning background on or off. Anything that is not a boolean is ignored. */
+export async function setWarningBackground(on: unknown): Promise<void> {
+  if (typeof on === 'boolean') {
+    await saveSetting('warningBackground', on);
+  }
+}
+
 /**
  * Lets the user pick how limits are written in the status bar. Moving through
  * the list redraws the meter in that form, so each one can be seen in place;

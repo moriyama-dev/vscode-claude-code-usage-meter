@@ -6,7 +6,7 @@
   "command.requestFeature.title": "要望を伝える",
   "command.openRepository.title": "GitHub で開く",
   "config.title": "Usage Meter for Claude Code",
-  "config.displayFormat": "ステータスバーでの各枠の書き方。メーターのツールチップとコマンドパレットにある **表示の形を選ぶ**（Choose Display Format）を使うと、それぞれの形をその場で見てから選べます。どれを選んでも、メーターにマウスを乗せると、使った量と均等なペースを棒で比べられます。",
+  "config.displayFormat": "ステータスバーでの各枠の書き方。メーターのツールチップの下のほうにある **表示** の行から、1回のクリックで切り替えられます。どれを選んでも、メーターにマウスを乗せると、使った量と均等なペースを棒で比べられます。",
   "config.displayFormat.bar.label": "棒と目安の印",
   "config.displayFormat.bar": "`週間 ■■□□□□□│□□□ 23%` 塗った四角が使った量です。縦線は「均等なペースなら今ここ」という目安で、四角が縦線を越えていたら使いすぎのペースです。",
   "config.displayFormat.labels.label": "ラベルつきの数字",

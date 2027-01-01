@@ -10,6 +10,10 @@ export const REFRESH_COMMAND = 'claudeCodeUsageMeter.refresh';
 /** Argument the status bar items pass to the refresh command, to tell a click from the other ways to run it. */
 export const REFRESH_FROM_STATUS_BAR = 'statusBar';
 export const CHOOSE_DISPLAY_FORMAT_COMMAND = 'claudeCodeUsageMeter.chooseDisplayFormat';
+/** Takes one of the forms as its argument; the links in the tooltip run it. */
+export const SET_DISPLAY_FORMAT_COMMAND = 'claudeCodeUsageMeter.setDisplayFormat';
+/** Takes `true` or `false` as its argument; the links in the tooltip run it. */
+export const SET_WARNING_BACKGROUND_COMMAND = 'claudeCodeUsageMeter.setWarningBackground';
 export const CONFIG_SECTION = 'claudeCodeUsageMeter';
 
 const MIN_INTERVAL_MINUTES = 3;
@@ -35,7 +39,8 @@ type Problem = 'noClaudeCode' | 'noData' | 'cliFailed';
 
 const TOOLTIP_COMMANDS = [
   REFRESH_COMMAND,
-  CHOOSE_DISPLAY_FORMAT_COMMAND,
+  SET_DISPLAY_FORMAT_COMMAND,
+  SET_WARNING_BACKGROUND_COMMAND,
   REPORT_ISSUE_COMMAND,
   REQUEST_FEATURE_COMMAND,
   OPEN_REPOSITORY_COMMAND,
@@ -224,7 +229,7 @@ export class UsageMeter implements vscode.Disposable {
           ? vscode.l10n.t('Claude Code could not report its usage. See the output channel for details.')
           : vscode.l10n.t('No usage numbers yet. Usage limits are shown for Claude subscriptions only.');
     const tooltip = new vscode.MarkdownString(
-      `**${vscode.l10n.t('Usage Meter for Claude Code')}**\n\n${message}\n\n${tooltipLinks()}`,
+      `**${vscode.l10n.t('Usage Meter for Claude Code')}**\n\n${message}\n\n${tooltipLinks(false)}`,
     );
     tooltip.isTrusted = { enabledCommands: TOOLTIP_COMMANDS };
     this.placeholder.tooltip = tooltip;
@@ -252,7 +257,7 @@ export class UsageMeter implements vscode.Disposable {
       lines.push(color ? `<span style="color:${color};">${summary}</span>` : summary, '');
     }
     lines.push(vscode.l10n.t('Updated {0}', formatAge(now - fetchedAt)));
-    lines.push('', tooltipLinks());
+    lines.push('', tooltipLinks(true));
     const markdown = new vscode.MarkdownString(lines.join('\n'), true);
     markdown.supportHtml = true;
     markdown.isTrusted = { enabledCommands: TOOLTIP_COMMANDS };
@@ -315,18 +320,58 @@ export function warningBackgroundEnabled(): boolean {
   return vscode.workspace.getConfiguration(CONFIG_SECTION).get<boolean>('warningBackground', true);
 }
 
-/** The links at the bottom of every tooltip: the meter's own actions first, then the ways to send feedback. */
-function tooltipLinks(): string {
-  const actions = [
-    `[${vscode.l10n.t('Refresh now')}](command:${REFRESH_COMMAND})`,
-    `[${vscode.l10n.t('Choose display format')}](command:${CHOOSE_DISPLAY_FORMAT_COMMAND})`,
-  ].join(' · ');
-  const feedback = [
-    `[${vscode.l10n.t('Report an Issue')}](command:${REPORT_ISSUE_COMMAND})`,
-    `[${vscode.l10n.t('Request a Feature')}](command:${REQUEST_FEATURE_COMMAND})`,
-    `[GitHub](command:${OPEN_REPOSITORY_COMMAND})`,
-  ].join(' · ');
-  return `${actions}\n\n${feedback}`;
+/**
+ * The links at the bottom of every tooltip: refresh, then the display choices
+ * when there is a meter to apply them to, then the ways to send feedback.
+ */
+function tooltipLinks(withDisplayChoices: boolean): string {
+  const blocks = [`[${vscode.l10n.t('Refresh now')}](command:${REFRESH_COMMAND})`];
+  if (withDisplayChoices) {
+    blocks.push(displayChoices());
+  }
+  blocks.push(
+    [
+      `[${vscode.l10n.t('Report an Issue')}](command:${REPORT_ISSUE_COMMAND})`,
+      `[${vscode.l10n.t('Request a Feature')}](command:${REQUEST_FEATURE_COMMAND})`,
+      `[GitHub](command:${OPEN_REPOSITORY_COMMAND})`,
+    ].join(' · '),
+  );
+  return blocks.join('\n\n');
+}
+
+/** Two lines that switch the form and the warning background with one click each. */
+function displayChoices(): string {
+  const current = currentDisplayFormat();
+  const highlighted = warningBackgroundEnabled();
+  const forms = DISPLAY_FORMATS.map((format) =>
+    choice(shortFormatName(format), format === current, SET_DISPLAY_FORMAT_COMMAND, format),
+  );
+  const background = [true, false].map((on) =>
+    choice(on ? vscode.l10n.t('On') : vscode.l10n.t('Off'), on === highlighted, SET_WARNING_BACKGROUND_COMMAND, on),
+  );
+  // Two trailing spaces keep both lines in one block.
+  return (
+    `${vscode.l10n.t('Display')}: ${forms.join(' · ')}  \n` +
+    `${vscode.l10n.t('Warning background')}: ${background.join(' · ')}`
+  );
+}
+
+/** One of the choices on a line: the one in use in bold, the others as links that switch to them. */
+function choice(label: string, inUse: boolean, command: string, argument: string | boolean): string {
+  return inUse ? `**${label}**` : `[${label}](command:${command}?${encodeURIComponent(JSON.stringify([argument]))})`;
+}
+
+function shortFormatName(format: DisplayFormat): string {
+  switch (format) {
+    case 'bar':
+      return vscode.l10n.t('Bar');
+    case 'labels':
+      return vscode.l10n.t('Labels');
+    case 'verdict':
+      return vscode.l10n.t('Verdict');
+    case 'numbers':
+      return vscode.l10n.t('Numbers');
+  }
 }
 
 function windowName(window: UsageWindow): string {

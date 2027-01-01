@@ -6,7 +6,7 @@
   "command.requestFeature.title": "Request a Feature",
   "command.openRepository.title": "Open on GitHub",
   "config.title": "Usage Meter for Claude Code",
-  "config.displayFormat": "How each limit is written in the status bar. **Choose Display Format**, in the meter's tooltip and the Command Palette, shows each form in place before you pick one. Whichever you choose, hover over the meter for bars that compare your usage with an even pace.",
+  "config.displayFormat": "How each limit is written in the status bar. The **Display** line at the bottom of the meter's tooltip switches between them with one click. Whichever you choose, hover over the meter for bars that compare your usage with an even pace.",
   "config.displayFormat.bar.label": "Bar with a pace mark",
   "config.displayFormat.bar": "`Week ■■□□□□□│□□□ 23%` Filled squares are what you have used. The line is where an even pace would be by now, so squares filled past the line mean you are ahead of pace.",
   "config.displayFormat.labels.label": "Labeled numbers",

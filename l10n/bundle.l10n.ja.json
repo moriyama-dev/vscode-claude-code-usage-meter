@@ -20,7 +20,6 @@
   "{0}% at an even pace": "{0}% 目安（均等なペースなら今ここ）",
   "{0} {1}% used": "{0} 使用 {1}%",
   "{0} {1}% used · pace {2}%": "{0} 使用 {1}% · 目安 {2}%",
-  "Choose display format": "表示の形を選ぶ",
   "Bar with a pace mark": "棒と目安の印",
   "Labeled numbers": "ラベルつきの数字",
   "Verdict icon": "判定のアイコン",
@@ -35,5 +34,13 @@
   "What happened": "起きたこと",
   "What I expected": "期待していた動作",
   "What I would like": "してほしいこと",
-  "What it would make easier": "それがあると何が楽になるか"
+  "What it would make easier": "それがあると何が楽になるか",
+  "Bar": "棒",
+  "Display": "表示",
+  "Labels": "ラベル",
+  "Numbers": "数字",
+  "Off": "オフ",
+  "On": "オン",
+  "Verdict": "判定",
+  "Warning background": "警告の背景色"
 }

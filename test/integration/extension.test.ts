@@ -116,6 +116,46 @@ describe('Usage Meter for Claude Code', () => {
     });
   });
 
+  describe('Choices in the tooltip', () => {
+    afterEach(resetSettings);
+
+    it('registers the commands its links run', async () => {
+      const commands = await vscode.commands.getCommands(true);
+      for (const command of ['setDisplayFormat', 'setWarningBackground']) {
+        assert.ok(commands.includes(`claudeCodeUsageMeter.${command}`), command);
+      }
+    });
+
+    it('switches to each form with one command', async () => {
+      for (const format of ['numbers', 'labels', 'verdict', 'bar']) {
+        await vscode.commands.executeCommand('claudeCodeUsageMeter.setDisplayFormat', format);
+        assert.equal(setting('displayFormat'), format);
+      }
+    });
+
+    it('ignores a form it does not know', async () => {
+      await vscode.commands.executeCommand('claudeCodeUsageMeter.setDisplayFormat', 'numbers');
+      for (const unknown of ['pie', '', 3, undefined]) {
+        await vscode.commands.executeCommand('claudeCodeUsageMeter.setDisplayFormat', unknown);
+        assert.equal(setting('displayFormat'), 'numbers');
+      }
+    });
+
+    it('turns the warning background off and on', async () => {
+      await vscode.commands.executeCommand('claudeCodeUsageMeter.setWarningBackground', false);
+      assert.equal(setting('warningBackground'), false);
+      await vscode.commands.executeCommand('claudeCodeUsageMeter.setWarningBackground', true);
+      assert.equal(setting('warningBackground'), true);
+    });
+
+    it('ignores anything but true or false for the warning background', async () => {
+      for (const unknown of ['false', 0, undefined]) {
+        await vscode.commands.executeCommand('claudeCodeUsageMeter.setWarningBackground', unknown);
+        assert.equal(setting('warningBackground'), true);
+      }
+    });
+  });
+
   it('does not allow an interval shorter than 3 minutes', () => {
     const packageJson = vscode.extensions.getExtension(EXTENSION_ID)?.packageJSON as {
       contributes: { configuration: { properties: Record<string, { minimum?: number }> } };

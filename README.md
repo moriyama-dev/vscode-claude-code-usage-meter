@@ -10,7 +10,7 @@ Week ■■□□□□□│□□□ 23%   Fable ■□□□□□□│□�
 
 The filled squares are what you have used. The line marks how far through the period you are. Here 71% of the week has passed and 23% of the weekly limit is used, so there is room to spare. Squares filled past the line mean you are on course to run out before the reset, and the item takes the status bar's warning color.
 
-If you would rather read numbers, there are three other forms. Click **Choose display format** in the meter's tooltip and move through the list: the status bar changes as you go, so you can see each form in place before you pick one. The warning color can be turned off there too.
+If you would rather read numbers, there are three other forms. Hover over the meter and click one of the names on the **Display** line at the bottom of the tooltip: the status bar changes at once, and the tooltip stays open so you can try the next one. The warning color can be turned off on the line below it.
 
 This extension is not made by or affiliated with Anthropic.
 
@@ -93,7 +93,16 @@ The values of `displayFormat`:
 
 The tooltip is the same in every form.
 
-You do not have to open the settings to change these two. **Choose display format** in the tooltip, or **Claude Code Usage: Choose Display Format** in the Command Palette, lists the four forms with your current numbers and redraws the status bar as you move through them. The last entry in the list turns the warning background off or on.
+You do not have to open the settings to change these two. The bottom of the tooltip has a line for each:
+
+```
+Display: Bar · Labels · Verdict · Numbers
+Warning background: On · Off
+```
+
+The choice in use is in bold and the others are links. One click switches, and the tooltip stays open.
+
+**Claude Code Usage: Choose Display Format** in the Command Palette does the same from the keyboard. It lists the four forms with your current numbers and redraws the status bar as you move through them, and the last entry in the list turns the warning background off or on.
 
 With `numbers` and the warning background off, the status bar looks the way it did before 0.2.0: `Week 23% (71%)`, with no color.
 
@@ -109,7 +118,7 @@ All of them are in the Command Palette under **Claude Code Usage**.
 | **Request a Feature**     | Open a new GitHub issue for an idea.                                                         |
 | **Open on GitHub**        | Open the repository.                                                                         |
 
-**Choose display format** and the three feedback links are at the bottom of the tooltip too. Nothing is sent until you submit the issue on GitHub, and the pre-filled text holds only version numbers, the operating system, the UI language and the date.
+The three feedback links are at the bottom of the tooltip too. Nothing is sent until you submit the issue on GitHub, and the pre-filled text holds only version numbers, the operating system, the UI language and the date.
 
 ## How it works
 
