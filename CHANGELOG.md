@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0
+## 0.3.0 - 2026-12-31
 
 - New command **Choose Display Format**, also a link in the meter's tooltip: it lists the four forms with your current numbers and redraws the status bar as you move through the list, so you can see each form in place before picking one.
 - New setting `claudeCodeUsageMeter.warningBackground`. Turn it off to keep the items plain instead of taking the warning and error colors. It can be switched from the same list.
