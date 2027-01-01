@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.1
+## 0.3.1 - 2026-12-31
 
 - The meter's tooltip lists the four forms on a **Display** line and has a **Warning background** line with On and Off. One click switches, and the tooltip stays open, so there is no list to go through.
 - **Choose Display Format**, the list with a live preview, is still in the Command Palette.
