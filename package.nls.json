@@ -1,11 +1,12 @@
 {
   "description": "Shows in the status bar whether your Claude Code plan limits will last until they reset at your current pace.",
   "command.refresh.title": "Refresh Usage",
+  "command.chooseDisplayFormat.title": "Choose Display Format",
   "command.reportIssue.title": "Report an Issue",
   "command.requestFeature.title": "Request a Feature",
   "command.openRepository.title": "Open on GitHub",
   "config.title": "Usage Meter for Claude Code",
-  "config.displayFormat": "How each limit is written in the status bar. Whichever you choose, hover over the meter for bars that compare your usage with an even pace.",
+  "config.displayFormat": "How each limit is written in the status bar. **Choose Display Format**, in the meter's tooltip and the Command Palette, shows each form in place before you pick one. Whichever you choose, hover over the meter for bars that compare your usage with an even pace.",
   "config.displayFormat.bar.label": "Bar with a pace mark",
   "config.displayFormat.bar": "`Week ■■□□□□□│□□□ 23%` Filled squares are what you have used. The line is where an even pace would be by now, so squares filled past the line mean you are ahead of pace.",
   "config.displayFormat.labels.label": "Labeled numbers",
@@ -14,6 +15,7 @@
   "config.displayFormat.verdict": "`✓ Week 23%` A check mark while the limit will last until it resets, a warning sign when it will not, and the share used.",
   "config.displayFormat.numbers.label": "Numbers only",
   "config.displayFormat.numbers": "`Week 23% (71%)` The share used, then in parentheses the share an even pace would have reached by now.",
+  "config.warningBackground": "Give an item the status bar's warning color while its limit is on course to run out before it resets, and the error color once it is used up. Turn this off for plain text in every state.",
   "config.refreshOnClickOnly": "Refresh only when you click the meter in the status bar. When off, it refreshes automatically at the interval below.",
   "config.refreshIntervalMinutes": "Minutes between automatic refreshes (3 or more). Ignored when **Refresh On Click Only** is on."
 }

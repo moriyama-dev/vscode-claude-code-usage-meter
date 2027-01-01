@@ -9,7 +9,8 @@ import { parseUsageCache, parseUsageText, type UsageSnapshot, type UsageWindow }
 export const REFRESH_COMMAND = 'claudeCodeUsageMeter.refresh';
 /** Argument the status bar items pass to the refresh command, to tell a click from the other ways to run it. */
 export const REFRESH_FROM_STATUS_BAR = 'statusBar';
-const CONFIG_SECTION = 'claudeCodeUsageMeter';
+export const CHOOSE_DISPLAY_FORMAT_COMMAND = 'claudeCodeUsageMeter.chooseDisplayFormat';
+export const CONFIG_SECTION = 'claudeCodeUsageMeter';
 
 const MIN_INTERVAL_MINUTES = 3;
 const REPAINT_MS = 60_000;
@@ -20,8 +21,8 @@ const BASE_PRIORITY = 100;
 const TOOLTIP_BAR_CELLS = 20;
 
 /** How a limit is written in the status bar; the `displayFormat` setting. */
-type DisplayFormat = 'bar' | 'labels' | 'verdict' | 'numbers';
-const DISPLAY_FORMATS: readonly DisplayFormat[] = ['bar', 'labels', 'verdict', 'numbers'];
+export type DisplayFormat = 'bar' | 'labels' | 'verdict' | 'numbers';
+export const DISPLAY_FORMATS: readonly DisplayFormat[] = ['bar', 'labels', 'verdict', 'numbers'];
 
 // Tooltip colors. Theme variables keep them readable in light and dark themes.
 const COLOR_UNDER = 'var(--vscode-charts-green)';
@@ -32,13 +33,20 @@ const COLOR_TRACK = '#88888844';
 
 type Problem = 'noClaudeCode' | 'noData' | 'cliFailed';
 
-const TOOLTIP_COMMANDS = [REFRESH_COMMAND, REPORT_ISSUE_COMMAND, REQUEST_FEATURE_COMMAND, OPEN_REPOSITORY_COMMAND];
+const TOOLTIP_COMMANDS = [
+  REFRESH_COMMAND,
+  CHOOSE_DISPLAY_FORMAT_COMMAND,
+  REPORT_ISSUE_COMMAND,
+  REQUEST_FEATURE_COMMAND,
+  OPEN_REPOSITORY_COMMAND,
+];
 
 export class UsageMeter implements vscode.Disposable {
   private snapshot: UsageSnapshot | undefined;
   private problem: Problem | undefined;
   private refreshing: Promise<void> | undefined;
   private refreshTimer: NodeJS.Timeout | undefined;
+  private previewedFormat: DisplayFormat | undefined;
   private readonly repaintTimer: NodeJS.Timeout;
   private readonly items = new Map<string, vscode.StatusBarItem>();
   private readonly placeholder: vscode.StatusBarItem;
@@ -100,6 +108,26 @@ export class UsageMeter implements vscode.Disposable {
     }
     this.items.clear();
     this.render();
+  }
+
+  /**
+   * Draws the status bar in `format` without changing the setting, so a form
+   * can be seen in place before it is chosen. Pass nothing to go back to the
+   * setting.
+   */
+  preview(format?: DisplayFormat): void {
+    if (format !== this.previewedFormat) {
+      this.previewedFormat = format;
+      this.render();
+    }
+  }
+
+  /** How the first limit reads in `format`; made-up numbers when there is nothing to show yet. */
+  example(format: DisplayFormat): string {
+    const window = this.snapshot?.windows[0];
+    return window
+      ? statusText(format, window, computePace(window, Date.now()))
+      : writeLimit(format, vscode.l10n.t('Week'), 23, 71, '$(check)');
   }
 
   private async doRefresh(): Promise<void> {
@@ -172,14 +200,15 @@ export class UsageMeter implements vscode.Disposable {
     this.placeholder.hide();
 
     const stale = now - this.snapshot.fetchedAt > STALE_MS;
-    const format = this.displayFormat();
+    const format = this.previewedFormat ?? currentDisplayFormat();
+    const highlight = warningBackgroundEnabled();
     const tooltip = this.tooltip(windows, this.snapshot.fetchedAt, now);
     windows.forEach((window, index) => {
       const item = this.itemFor(window.id, index);
       const pace = computePace(window, now);
       const prefix = index === 0 && stale ? '$(history) ' : '';
       item.text = prefix + statusText(format, window, pace);
-      item.backgroundColor = statusBackground(window, pace);
+      item.backgroundColor = highlight ? statusBackground(window, pace) : undefined;
       item.accessibilityInformation = { label: spokenLabel(window, pace) };
       item.tooltip = tooltip;
       item.show();
@@ -252,11 +281,6 @@ export class UsageMeter implements vscode.Disposable {
     return item;
   }
 
-  private displayFormat(): DisplayFormat {
-    const value = vscode.workspace.getConfiguration(CONFIG_SECTION).get<string>('displayFormat', 'bar');
-    return DISPLAY_FORMATS.find((format) => format === value) ?? 'bar';
-  }
-
   private refreshOnClickOnly(): boolean {
     return vscode.workspace.getConfiguration(CONFIG_SECTION).get<boolean>('refreshOnClickOnly', false);
   }
@@ -280,14 +304,29 @@ export class UsageMeter implements vscode.Disposable {
   }
 }
 
-/** The links at the bottom of every tooltip: refresh first, then the ways to send feedback. */
+/** The `displayFormat` setting; anything it does not know counts as the default. */
+export function currentDisplayFormat(): DisplayFormat {
+  const value = vscode.workspace.getConfiguration(CONFIG_SECTION).get<string>('displayFormat', 'bar');
+  return DISPLAY_FORMATS.find((format) => format === value) ?? 'bar';
+}
+
+/** The `warningBackground` setting. */
+export function warningBackgroundEnabled(): boolean {
+  return vscode.workspace.getConfiguration(CONFIG_SECTION).get<boolean>('warningBackground', true);
+}
+
+/** The links at the bottom of every tooltip: the meter's own actions first, then the ways to send feedback. */
 function tooltipLinks(): string {
+  const actions = [
+    `[${vscode.l10n.t('Refresh now')}](command:${REFRESH_COMMAND})`,
+    `[${vscode.l10n.t('Choose display format')}](command:${CHOOSE_DISPLAY_FORMAT_COMMAND})`,
+  ].join(' · ');
   const feedback = [
     `[${vscode.l10n.t('Report an Issue')}](command:${REPORT_ISSUE_COMMAND})`,
     `[${vscode.l10n.t('Request a Feature')}](command:${REQUEST_FEATURE_COMMAND})`,
     `[GitHub](command:${OPEN_REPOSITORY_COMMAND})`,
   ].join(' · ');
-  return `[${vscode.l10n.t('Refresh now')}](command:${REFRESH_COMMAND})\n\n${feedback}`;
+  return `${actions}\n\n${feedback}`;
 }
 
 function windowName(window: UsageWindow): string {
@@ -303,19 +342,29 @@ function windowName(window: UsageWindow): string {
 
 /** The status bar text for one limit, without the stale marker. */
 function statusText(format: DisplayFormat, window: UsageWindow, pace: Pace): string {
-  const name = windowName(window);
-  const used = Math.round(window.percent);
   // Where usage would be now at an even pace through the window; unknown once the window has reset.
   const evenPace = pace.state === 'expired' ? undefined : Math.round(pace.elapsed * 100);
+  return writeLimit(format, windowName(window), window.percent, evenPace, verdictIcon(window, pace));
+}
+
+/** Writes one limit in `format`. `icon` is the verdict, used by the form that shows one. */
+function writeLimit(
+  format: DisplayFormat,
+  name: string,
+  percent: number,
+  evenPace: number | undefined,
+  icon: string,
+): string {
+  const used = Math.round(percent);
   switch (format) {
     case 'bar':
-      return `${name} ${paceBar(window.percent, evenPace)} ${used}%`;
+      return `${name} ${paceBar(percent, evenPace)} ${used}%`;
     case 'labels':
       return evenPace === undefined
         ? vscode.l10n.t('{0} {1}% used', name, used)
         : vscode.l10n.t('{0} {1}% used · pace {2}%', name, used, evenPace);
     case 'verdict':
-      return `${verdictIcon(window, pace)} ${name} ${used}%`.trim();
+      return `${icon} ${name} ${used}%`.trim();
     case 'numbers':
       return evenPace === undefined ? `${name} ${used}%` : `${name} ${used}% (${evenPace}%)`;
   }

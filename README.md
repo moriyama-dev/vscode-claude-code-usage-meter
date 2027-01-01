@@ -10,7 +10,7 @@ Week ■■□□□□□│□□□ 23%   Fable ■□□□□□□│□�
 
 The filled squares are what you have used. The line marks how far through the period you are. Here 71% of the week has passed and 23% of the weekly limit is used, so there is room to spare. Squares filled past the line mean you are on course to run out before the reset, and the item takes the status bar's warning color.
 
-If you would rather read numbers, the [`displayFormat` setting](#settings) has three other forms.
+If you would rather read numbers, there are three other forms. Click **Choose display format** in the meter's tooltip and move through the list: the status bar changes as you go, so you can see each form in place before you pick one. The warning color can be turned off there too.
 
 This extension is not made by or affiliated with Anthropic.
 
@@ -71,15 +71,16 @@ Hover over an item to see, for every limit:
 
 Click an item to refresh at once; the tooltip opens again with the new numbers. **Refresh now** in the tooltip refreshes too. A clock icon in front of the first item means the numbers are more than an hour old.
 
-An item takes the status bar's warning color while that limit is on course to run out before it resets, and the error color once it is used up.
+An item takes the status bar's warning color while that limit is on course to run out before it resets, and the error color once it is used up. If you would rather have plain text in every state, turn off the [`warningBackground` setting](#settings).
 
 ## Settings
 
-| Setting                                       | Default |                                                                                       |
-| --------------------------------------------- | ------- | ------------------------------------------------------------------------------------- |
-| `claudeCodeUsageMeter.displayFormat`          | `bar`   | How each limit is written in the status bar. See the table below.                     |
-| `claudeCodeUsageMeter.refreshOnClickOnly`     | `false` | Refresh only when you click the meter. When off, it refreshes at the interval below.  |
-| `claudeCodeUsageMeter.refreshIntervalMinutes` | `5`     | Minutes between automatic refreshes, 3 or more. Ignored when the setting above is on. |
+| Setting                                       | Default |                                                                                                                           |
+| --------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `claudeCodeUsageMeter.displayFormat`          | `bar`   | How each limit is written in the status bar. See the table below.                                                         |
+| `claudeCodeUsageMeter.warningBackground`      | `true`  | Color an item while its limit is on course to run out, and once it is used up. Turn it off for plain text in every state. |
+| `claudeCodeUsageMeter.refreshOnClickOnly`     | `false` | Refresh only when you click the meter. When off, it refreshes at the interval below.                                      |
+| `claudeCodeUsageMeter.refreshIntervalMinutes` | `5`     | Minutes between automatic refreshes, 3 or more. Ignored when the setting above is on.                                     |
 
 The values of `displayFormat`:
 
@@ -92,18 +93,23 @@ The values of `displayFormat`:
 
 The tooltip is the same in every form.
 
+You do not have to open the settings to change these two. **Choose display format** in the tooltip, or **Claude Code Usage: Choose Display Format** in the Command Palette, lists the four forms with your current numbers and redraws the status bar as you move through them. The last entry in the list turns the warning background off or on.
+
+With `numbers` and the warning background off, the status bar looks the way it did before 0.2.0: `Week 23% (71%)`, with no color.
+
 ## Commands
 
 All of them are in the Command Palette under **Claude Code Usage**.
 
-| Command               |                                                                                |
-| --------------------- | ------------------------------------------------------------------------------ |
-| **Refresh Usage**     | Fetch the numbers now.                                                         |
-| **Report an Issue**   | Open a new GitHub issue with the versions and your platform already filled in. |
-| **Request a Feature** | Open a new GitHub issue for an idea.                                           |
-| **Open on GitHub**    | Open the repository.                                                           |
+| Command                   |                                                                                              |
+| ------------------------- | -------------------------------------------------------------------------------------------- |
+| **Refresh Usage**         | Fetch the numbers now.                                                                       |
+| **Choose Display Format** | Pick how each limit is written in the status bar, and turn the warning background off or on. |
+| **Report an Issue**       | Open a new GitHub issue with the versions and your platform already filled in.               |
+| **Request a Feature**     | Open a new GitHub issue for an idea.                                                         |
+| **Open on GitHub**        | Open the repository.                                                                         |
 
-The same three feedback links are at the bottom of the tooltip. Nothing is sent until you submit the issue on GitHub, and the pre-filled text holds only version numbers, the operating system, the UI language and the date.
+**Choose display format** and the three feedback links are at the bottom of the tooltip too. Nothing is sent until you submit the issue on GitHub, and the pre-filled text holds only version numbers, the operating system, the UI language and the date.
 
 ## How it works
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- New command **Choose Display Format**, also a link in the meter's tooltip: it lists the four forms with your current numbers and redraws the status bar as you move through the list, so you can see each form in place before picking one.
+- New setting `claudeCodeUsageMeter.warningBackground`. Turn it off to keep the items plain instead of taking the warning and error colors. It can be switched from the same list.
+- With `numbers` and the warning background off, the status bar looks the way it did in 0.1.0.
+
 ## 0.2.0 - 2026-12-30
 
 - The status bar draws each limit as a bar with a mark for an even pace, `Week ■■□□□□□│□□□ 23%`, so there are no longer two numbers to tell apart.

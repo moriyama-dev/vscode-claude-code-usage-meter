@@ -1,11 +1,12 @@
 {
   "description": "Claude Code のプランの利用枠が、今のペースでリセットまでもつかをステータスバーに表示します。",
   "command.refresh.title": "利用量を更新",
+  "command.chooseDisplayFormat.title": "表示の形を選ぶ",
   "command.reportIssue.title": "問題を報告",
   "command.requestFeature.title": "要望を伝える",
   "command.openRepository.title": "GitHub で開く",
   "config.title": "Usage Meter for Claude Code",
-  "config.displayFormat": "ステータスバーでの各枠の書き方。どれを選んでも、メーターにマウスを乗せると、使った量と均等なペースを棒で比べられます。",
+  "config.displayFormat": "ステータスバーでの各枠の書き方。メーターのツールチップとコマンドパレットにある **表示の形を選ぶ**（Choose Display Format）を使うと、それぞれの形をその場で見てから選べます。どれを選んでも、メーターにマウスを乗せると、使った量と均等なペースを棒で比べられます。",
   "config.displayFormat.bar.label": "棒と目安の印",
   "config.displayFormat.bar": "`週間 ■■□□□□□│□□□ 23%` 塗った四角が使った量です。縦線は「均等なペースなら今ここ」という目安で、四角が縦線を越えていたら使いすぎのペースです。",
   "config.displayFormat.labels.label": "ラベルつきの数字",
@@ -14,6 +15,7 @@
   "config.displayFormat.verdict": "`✓ 週間 23%` リセットまで足りるペースならチェック、足りないペースなら警告のアイコンと、使った割合を出します。",
   "config.displayFormat.numbers.label": "数字だけ",
   "config.displayFormat.numbers": "`週間 23% (71%)` 使った割合と、括弧の中に、均等なペースなら今の時点で何%かを出します。",
+  "config.warningBackground": "リセットの前に使い切るペースの枠をステータスバーの警告色に、使い切った枠をエラーの色にします。オフにすると、どの状態でも色を付けません。",
   "config.refreshOnClickOnly": "ステータスバーのメーターをクリックしたときだけ更新します。オフのときは、下の間隔で自動的に更新します。",
   "config.refreshIntervalMinutes": "自動更新の間隔（分、3 以上）。**Refresh On Click Only** がオンのときは使われません。"
 }

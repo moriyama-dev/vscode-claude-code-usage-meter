@@ -2,7 +2,7 @@
   "name": "vscode-claude-code-usage-meter",
   "displayName": "Usage Meter for Claude Code",
   "description": "%description%",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "moriyama-dev",
   "license": "MIT",
   "icon": "images/icon.png",
@@ -54,6 +54,11 @@
         "category": "Claude Code Usage"
       },
       {
+        "command": "claudeCodeUsageMeter.chooseDisplayFormat",
+        "title": "%command.chooseDisplayFormat.title%",
+        "category": "Claude Code Usage"
+      },
+      {
         "command": "claudeCodeUsageMeter.reportIssue",
         "title": "%command.reportIssue.title%",
         "category": "Claude Code Usage"
@@ -96,10 +101,16 @@
           "order": 0,
           "markdownDescription": "%config.displayFormat%"
         },
+        "claudeCodeUsageMeter.warningBackground": {
+          "type": "boolean",
+          "default": true,
+          "order": 1,
+          "markdownDescription": "%config.warningBackground%"
+        },
         "claudeCodeUsageMeter.refreshOnClickOnly": {
           "type": "boolean",
           "default": false,
-          "order": 1,
+          "order": 2,
           "markdownDescription": "%config.refreshOnClickOnly%"
         },
         "claudeCodeUsageMeter.refreshIntervalMinutes": {
@@ -107,7 +118,7 @@
           "default": 5,
           "minimum": 3,
           "maximum": 1440,
-          "order": 2,
+          "order": 3,
           "markdownDescription": "%config.refreshIntervalMinutes%"
         }
       }

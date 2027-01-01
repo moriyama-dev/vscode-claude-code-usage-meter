@@ -3,6 +3,26 @@ import * as vscode from 'vscode';
 
 const EXTENSION_ID = 'moriyama-dev.vscode-claude-code-usage-meter';
 
+const setting = <T>(key: string) => vscode.workspace.getConfiguration('claudeCodeUsageMeter').get<T>(key);
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Opens the display format list, moves down `steps` entries from the current form, and accepts. */
+async function pickFromDisplayList(steps: number): Promise<void> {
+  const closed = vscode.commands.executeCommand('claudeCodeUsageMeter.chooseDisplayFormat');
+  await sleep(500);
+  for (let step = 0; step < steps; step++) {
+    await vscode.commands.executeCommand('workbench.action.quickOpenSelectNext');
+  }
+  await vscode.commands.executeCommand('workbench.action.acceptSelectedQuickOpenItem');
+  await closed;
+}
+
+async function resetSettings(): Promise<void> {
+  const config = vscode.workspace.getConfiguration('claudeCodeUsageMeter');
+  await config.update('displayFormat', undefined, vscode.ConfigurationTarget.Global);
+  await config.update('warningBackground', undefined, vscode.ConfigurationTarget.Global);
+}
+
 describe('Usage Meter for Claude Code', () => {
   it('activates and registers its commands', async () => {
     const extension = vscode.extensions.getExtension(EXTENSION_ID);
@@ -11,7 +31,7 @@ describe('Usage Meter for Claude Code', () => {
     assert.equal(extension.isActive, true);
 
     const commands = await vscode.commands.getCommands(true);
-    for (const command of ['refresh', 'reportIssue', 'requestFeature', 'openRepository']) {
+    for (const command of ['refresh', 'chooseDisplayFormat', 'reportIssue', 'requestFeature', 'openRepository']) {
       assert.ok(commands.includes(`claudeCodeUsageMeter.${command}`), `${command} is registered`);
     }
   });
@@ -35,6 +55,65 @@ describe('Usage Meter for Claude Code', () => {
       'verdict',
       'numbers',
     ]);
+  });
+
+  it('colors a limit that is on course to run out by default', () => {
+    assert.equal(setting('warningBackground'), true);
+  });
+
+  describe('Choose Display Format', () => {
+    afterEach(resetSettings);
+
+    it('saves the form picked from the list', async () => {
+      // The list opens on the current form, `bar`; `numbers` is three entries down.
+      await pickFromDisplayList(3);
+      assert.equal(setting('displayFormat'), 'numbers');
+    });
+
+    it('opens on the form in use', async () => {
+      await vscode.workspace
+        .getConfiguration('claudeCodeUsageMeter')
+        .update('displayFormat', 'labels', vscode.ConfigurationTarget.Global);
+      await pickFromDisplayList(1);
+      assert.equal(setting('displayFormat'), 'verdict');
+    });
+
+    it('turns the warning background off and on again, keeping the list open for a form', async () => {
+      const closed = vscode.commands.executeCommand('claudeCodeUsageMeter.chooseDisplayFormat');
+      await sleep(500);
+      // The entry for the background is below the four forms.
+      for (let step = 0; step < 4; step++) {
+        await vscode.commands.executeCommand('workbench.action.quickOpenSelectNext');
+      }
+      await vscode.commands.executeCommand('workbench.action.acceptSelectedQuickOpenItem');
+      await sleep(500);
+      assert.equal(setting('warningBackground'), false);
+
+      await vscode.commands.executeCommand('workbench.action.acceptSelectedQuickOpenItem');
+      await sleep(500);
+      assert.equal(setting('warningBackground'), true);
+
+      await vscode.commands.executeCommand('workbench.action.acceptSelectedQuickOpenItem');
+      await sleep(500);
+      assert.equal(setting('warningBackground'), false);
+
+      // Still open: one entry up is `numbers`.
+      await vscode.commands.executeCommand('workbench.action.quickOpenSelectPrevious');
+      await vscode.commands.executeCommand('workbench.action.acceptSelectedQuickOpenItem');
+      await closed;
+      assert.equal(setting('displayFormat'), 'numbers');
+      assert.equal(setting('warningBackground'), false);
+    });
+
+    it('leaves the settings alone when the list is dismissed', async () => {
+      const closed = vscode.commands.executeCommand('claudeCodeUsageMeter.chooseDisplayFormat');
+      await sleep(500);
+      await vscode.commands.executeCommand('workbench.action.quickOpenSelectNext');
+      await vscode.commands.executeCommand('workbench.action.closeQuickOpen');
+      await closed;
+      assert.equal(setting('displayFormat'), 'bar');
+      assert.equal(setting('warningBackground'), true);
+    });
   });
 
   it('does not allow an interval shorter than 3 minutes', () => {
